@@ -1,0 +1,13 @@
+# Changelog
+
+## 1.0.0
+
+Première version.
+
+- Une seule carte `custom:aspirateur-card` avec un onglet par aspirateur et un onglet de réglages.
+- Reprend toutes les fonctions de la carte `roborock-qrevo-card` : démarrer / pause / retour, sélection des pièces fusionnée dans « Démarrer », réglages en tuiles avec menus, réglage général ou par pièce (Xiaomi / Dreame), station et entretien repliables, anneau de batterie vert / orange / rouge, bandeau d'erreur.
+- Section repliable « Carte » dans chaque onglet : la carte de zones (par exemple `xiaomi-vacuum-map-card`) se déclare avec `map_card:` et suit l'onglet.
+- Historique des 7 derniers jours (surface, durée, nombre de nettoyages) pour chaque robot.
+- Stocks de consommables gérés par l'intégration (remplace les `counter.*`), décomptés automatiquement au remplacement.
+- Notifications iPhone intégrées : nettoyage terminé, robot bloqué (avec rappel et alerte critique), consommable à changer, stock bas, eau de la station, retour à la normale.
+- La carte est servie par l'intégration et déclarée toute seule dans les ressources.

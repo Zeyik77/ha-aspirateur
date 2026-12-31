@@ -1,0 +1,137 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Aspirateurs",
+        "description": "Choisis tes aspirateurs et les téléphones à notifier. Le reste se règle sur la carte.",
+        "data": {
+          "name_1": "Nom du premier aspirateur",
+          "vacuum_1": "Premier aspirateur",
+          "profile_1": "Marque du premier",
+          "name_2": "Nom du deuxième aspirateur",
+          "vacuum_2": "Deuxième aspirateur (facultatif)",
+          "profile_2": "Marque du deuxième",
+          "notify": "Téléphones à notifier"
+        }
+      }
+    },
+    "error": {
+      "no_robot": "Choisis au moins un aspirateur.",
+      "same_name": "Les deux aspirateurs doivent avoir un nom différent."
+    },
+    "abort": {
+      "single_instance_allowed": "L'intégration est déjà configurée."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Notifications",
+        "data": {
+          "notify": "Téléphones à notifier"
+        }
+      }
+    }
+  },
+  "services": {
+    "configure": {
+      "name": "Régler",
+      "description": "Règle les notifications et les seuils.",
+      "fields": {
+        "notify": {
+          "name": "Téléphones",
+          "description": "Services notify.mobile_app_… à prévenir, sans le préfixe notify."
+        },
+        "finished": {
+          "name": "Nettoyage terminé",
+          "description": "Prévenir à la fin d’un nettoyage."
+        },
+        "error": {
+          "name": "Robot bloqué",
+          "description": "Prévenir quand le robot est en erreur."
+        },
+        "wear": {
+          "name": "Consommable à changer",
+          "description": "Prévenir quand un consommable est usé."
+        },
+        "stock": {
+          "name": "Stock bas",
+          "description": "Prévenir quand le stock est bas."
+        },
+        "station": {
+          "name": "Station",
+          "description": "Prévenir pour l’eau de la station."
+        },
+        "back": {
+          "name": "Retour à la normale",
+          "description": "Prévenir quand l’erreur est résolue."
+        },
+        "critical": {
+          "name": "Alerte critique",
+          "description": "Envoyer les erreurs en alerte critique (iPhone)."
+        },
+        "repeat": {
+          "name": "Rappel",
+          "description": "Minutes entre deux rappels tant que l’erreur dure, 0 pour aucun."
+        },
+        "warn_percent": {
+          "name": "Usure orange",
+          "description": "Pourcentage restant qui déclenche l’alerte orange."
+        },
+        "crit_percent": {
+          "name": "Usure rouge",
+          "description": "Pourcentage restant qui déclenche l’alerte rouge."
+        },
+        "stock_min": {
+          "name": "Stock bas à",
+          "description": "Alerte quand il en reste autant ou moins."
+        },
+        "min_minutes": {
+          "name": "Nettoyage minimum",
+          "description": "Les nettoyages plus courts (minutes) sont ignorés."
+        }
+      }
+    },
+    "adjust_stock": {
+      "name": "Ajuster un stock",
+      "description": "Ajoute, retire ou fixe le stock d’un consommable.",
+      "fields": {
+        "robot": {
+          "name": "Aspirateur",
+          "description": "Identifiant de l’aspirateur, par exemple etage."
+        },
+        "item": {
+          "name": "Consommable",
+          "description": "filter, main_brush, side_brush, mop ou bag."
+        },
+        "delta": {
+          "name": "Variation",
+          "description": "Nombre à ajouter (négatif pour retirer)."
+        },
+        "value": {
+          "name": "Valeur",
+          "description": "Nouveau stock."
+        }
+      }
+    },
+    "replace_item": {
+      "name": "Remplacer un consommable",
+      "description": "Remet le compteur du robot à zéro et décompte le stock.",
+      "fields": {
+        "robot": {
+          "name": "Aspirateur",
+          "description": "Identifiant de l’aspirateur, par exemple etage."
+        },
+        "item": {
+          "name": "Consommable",
+          "description": "filter, main_brush, side_brush, mop ou sensors."
+        }
+      }
+    },
+    "test": {
+      "name": "Envoyer un essai",
+      "description": "Envoie une notification d’essai.",
+      "fields": {}
+    }
+  }
+}

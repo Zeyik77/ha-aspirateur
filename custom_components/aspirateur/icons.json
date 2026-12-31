@@ -1,0 +1,16 @@
+{
+  "services": {
+    "configure": {
+      "service": "mdi:cog"
+    },
+    "adjust_stock": {
+      "service": "mdi:plus-minus-variant"
+    },
+    "replace_item": {
+      "service": "mdi:restart"
+    },
+    "test": {
+      "service": "mdi:bell-ring-outline"
+    }
+  }
+}

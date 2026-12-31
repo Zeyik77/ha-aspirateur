@@ -1,0 +1,57 @@
+configure:
+  fields:
+    notify:
+      selector: {object: {}}
+    finished:
+      selector: {boolean: {}}
+    error:
+      selector: {boolean: {}}
+    wear:
+      selector: {boolean: {}}
+    stock:
+      selector: {boolean: {}}
+    station:
+      selector: {boolean: {}}
+    back:
+      selector: {boolean: {}}
+    critical:
+      selector: {boolean: {}}
+    repeat:
+      selector: {number: {min: 0, max: 1440, unit_of_measurement: min}}
+    warn_percent:
+      selector: {number: {min: 1, max: 99, unit_of_measurement: "%"}}
+    crit_percent:
+      selector: {number: {min: 1, max: 99, unit_of_measurement: "%"}}
+    stock_min:
+      selector: {number: {min: 0, max: 50}}
+    min_minutes:
+      selector: {number: {min: 0, max: 60, unit_of_measurement: min}}
+adjust_stock:
+  fields:
+    robot:
+      required: true
+      example: etage
+      selector: {text: {}}
+    item:
+      required: true
+      example: filter
+      selector:
+        select:
+          options: [filter, main_brush, side_brush, mop, bag]
+    delta:
+      selector: {number: {min: -999, max: 999}}
+    value:
+      selector: {number: {min: 0, max: 999}}
+replace_item:
+  fields:
+    robot:
+      required: true
+      example: etage
+      selector: {text: {}}
+    item:
+      required: true
+      example: filter
+      selector:
+        select:
+          options: [filter, main_brush, side_brush, mop, sensors]
+test:
