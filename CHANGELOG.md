@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Les notifications portent l'icône d'un robot aspirateur (comme le frigo avec son icône de frigo).
+
 ## 1.0.0
 
 Première version.

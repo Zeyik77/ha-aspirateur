@@ -140,3 +140,4 @@ async def test_test_notification(hass: HomeAssistant):
     _, notify, _ = await _setup(hass)
     await hass.services.async_call(DOMAIN, "test", {}, blocking=True)
     assert notify[-1].data["title"] == "Aspirateurs · essai"
+    assert notify[-1].data["data"]["notification_icon"] == "mdi:robot-vacuum"

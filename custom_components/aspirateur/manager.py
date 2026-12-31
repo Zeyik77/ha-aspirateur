@@ -460,11 +460,14 @@ class Manager:
 
     # ---------- notifications ----------
     async def async_notify(self, title: str, message: str, critical: bool = False, tag: str | None = None) -> None:
-        data: dict[str, Any] = {"group": DOMAIN}
+        data: dict[str, Any] = {"group": DOMAIN, "notification_icon": "mdi:robot-vacuum", "push": {"interruption-level": "active"}}
         if tag:
             data["tag"] = tag
         if critical:
-            data.update({"push": {"sound": {"name": "default", "critical": 1, "volume": 1.0}}, "ttl": 0, "priority": "high"})
+            data.update({
+                "push": {"interruption-level": "critical", "sound": {"name": "default", "critical": 1, "volume": 1.0}},
+                "ttl": 0, "priority": "high",
+            })
         for target in self.settings["notify"]:
             if not self.hass.services.has_service("notify", target):
                 _LOGGER.warning("Service notify.%s introuvable", target)
