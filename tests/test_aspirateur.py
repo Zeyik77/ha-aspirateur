@@ -112,7 +112,7 @@ async def test_wear_alert_and_auto_stock(hass: HomeAssistant):
     hass.states.async_set(f"sensor.{X}_filter_left", "100")  # remplacé depuis l'application
     await hass.async_block_till_done()
     assert hass.states.get("sensor.aspirateur_etage_stock_filter").state == "1"
-    assert "stock bas" in notify[-1].data["title"]
+    assert "à racheter" in notify[-1].data["title"]
 
 
 async def test_replace_item_presses_button_once(hass: HomeAssistant):

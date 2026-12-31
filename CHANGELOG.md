@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Stock : une seule notification « À racheter » par robot, qui liste tous les consommables concernés (au lieu d'une notification par pièce).
+
 ## 1.0.1
 
 - Les notifications portent l'icône d'un robot aspirateur (comme le frigo avec son icône de frigo).

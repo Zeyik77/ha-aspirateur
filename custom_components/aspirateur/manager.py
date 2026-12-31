@@ -311,11 +311,17 @@ class Robot:
         self.manager.update()
         settings = self.manager.settings
         if notify and settings["stock"] and self.stocks.get(item, 0) <= settings["stock_min"]:
-            left = self.stocks[item]
+            # Une seule notification par robot (même tag) qui liste tout ce qui manque.
+            low = [i for i in STOCK_ITEMS if self.stocks.get(i, 0) <= settings["stock_min"]]
+            empty = [ITEM_NAMES[i] for i in low if not self.stocks[i]]
+            few = [f"{ITEM_NAMES[i]} ({self.stocks[i]})" for i in low if self.stocks[i]]
+            parts = []
+            if empty:
+                parts.append("Plus aucun : " + ", ".join(n.lower() for n in empty))
+            if few:
+                parts.append("Presque épuisé : " + ", ".join(n.lower() for n in few))
             self.hass.async_create_task(self.manager.async_notify(
-                f"{self.name} · stock bas",
-                f"{ITEM_NAMES[item]} : {left} en stock" if left else f"{ITEM_NAMES[item]} : plus aucun en stock",
-                tag=f"{self.key}_stock_{item}"))
+                f"{self.name} · à racheter", " · ".join(parts), tag=f"{self.key}_stock"))
 
     def adjust(self, item: str, delta: int | None = None, value: int | None = None) -> None:
         if item not in self.stocks:
