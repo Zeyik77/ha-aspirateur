@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- Carte un cran plus compacte : pastilles, ronds d'icônes, textes et espacements réduits d'environ 10 %.
+
 ## 1.2.0
 
 - Carte homogène : tous les blocs (Réglages, Pièces, Carte, Station, Entretien, Historique) partagent le même cadre, la même pastille ronde et le même en-tête, avec un résumé à droite (« 2 sélectionnées », « 8 passages », alertes).

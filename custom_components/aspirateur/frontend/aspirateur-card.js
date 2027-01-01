@@ -1,4 +1,4 @@
-/* Aspirateurs 1.2.0 : carte generee par card/build.py, ne pas modifier a la main */
+/* Aspirateurs 1.2.1 : carte generee par card/build.py, ne pas modifier a la main */
 const CARD_CSS = `:host {
   --rr-bg: var(--ha-card-background, var(--card-background-color, #202124));
   --rr-surface: color-mix(in srgb, var(--primary-text-color) 5%, var(--rr-bg));
@@ -447,6 +447,35 @@ button { -webkit-tap-highlight-color: transparent; }
 .drawer-sum { font-size: 13px; }
 .collapsible .maint-list, .collapsible .hist { border: 0; background: transparent; padding: 0; border-radius: 0; box-shadow: none; }
 .collapsible .maint-list { margin-top: 2px; }
+
+/* ===== Densité : un cran plus compact ===== */
+.collapsible, .rooms.block { padding: 9px 12px; border-radius: 18px; }
+.collapsible.open, .rooms.block { gap: 10px; }
+.section-head, .section-toggle { gap: 9px; }
+.section-head .lead, .section-toggle .lead, .drawer-line .lead { flex-basis: 30px; width: 30px; height: 30px; --mdc-icon-size: 16px; }
+.section-head strong { font-size: 13px; margin-top: 1px; }
+.section-head .eyebrow, .drawer-copy .eyebrow { font-size: 8.5px; letter-spacing: .13em; }
+.head-note { font-size: 10.5px; }
+.section-toggle .chevron { --mdc-icon-size: 18px; }
+.rooms-toggle { font-size: 11px; padding: 5px 10px; }
+.drawer { border-radius: 18px; }
+.drawer-head { padding: 6px 12px 9px; gap: 5px; }
+.drawer-sum { font-size: 12px; }
+.drawer-chevron { --mdc-icon-size: 20px; }
+.drawer-body { padding: 0 12px 11px; }
+.drawer-sec { gap: 7px; padding: 9px 0 5px; }
+.drawer-title { font-size: 12px; }
+.drawer-title span { font-size: 11px; }
+.drawer-opts { gap: 6px 3px; }
+.drawer-dot { width: 40px; height: 40px; }
+.drawer-dot ha-icon { --mdc-icon-size: 19px; }
+.drawer-label { font-size: 10px; }
+.map-bar { padding: 3px; }
+.map-bar button { min-height: 34px; font-size: 11.5px; gap: 6px; }
+.map-bar button ha-icon { --mdc-icon-size: 16px; }
+.map-pick { min-height: 38px; font-size: 11.5px; }
+.rooms-note { font-size: 11px; }
+.maint-list, .hist { font-size: 95%; }
 `;
 
 // Icônes des consommables : modifiables ici, à un seul endroit
@@ -1497,7 +1526,7 @@ class AspirateurRobot extends HTMLElement {
 
 if (!customElements.get('aspirateur-robot')) customElements.define('aspirateur-robot', AspirateurRobot);
 
-const CARD_VERSION = '1.2.0';
+const CARD_VERSION = '1.2.1';
 
 class AspirateurCard extends HTMLElement {
   constructor() {
