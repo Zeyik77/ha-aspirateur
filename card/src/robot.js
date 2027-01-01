@@ -275,7 +275,8 @@ class AspirateurRobot extends HTMLElement {
     const a = this._tracker().attributes;
     const total = `${a.total_count_7d || 0} nettoyage${(a.total_count_7d || 0) > 1 ? 's' : ''} · ${this._clock(a.total_minutes_7d || 0)} · ${Math.round(a.total_area_7d || 0)} m²`;
     const content = `<div class="hist"><div class="hist-bars">${bars}</div><div class="hist-total">${total}</div></div>`;
-    return this._collapsible('history', 'SUR 7 JOURS', 'Historique', 'mdi:chart-bar', content, true);
+    const n = a.total_count_7d || 0;
+    return this._collapsible('history', 'SUR 7 JOURS', 'Historique', 'mdi:chart-bar', content, true, `${n} passage${n > 1 ? 's' : ''}`);
   }
 
   // ----- Réglages : mode de nettoyage en barre, puis tuiles -----
@@ -371,7 +372,7 @@ class AspirateurRobot extends HTMLElement {
       if (!this._usable(d.entity) && !d.vacuumFan) return null;
       return cur ? this._optionText(d, cur) : null;
     }).filter(Boolean).join(' · ') || 'Réglages';
-    const head = `<button class="drawer-head" data-action="toggle-section" data-section="drawer" aria-expanded="${open}"><span class="drawer-grip"></span><span class="drawer-line"><ha-icon icon="mdi:tune-variant"></ha-icon><span class="drawer-sum">${this._esc(summary)}</span><ha-icon class="drawer-chevron" icon="mdi:chevron-up"></ha-icon></span></button>`;
+    const head = `<button class="drawer-head" data-action="toggle-section" data-section="drawer" aria-expanded="${open}"><span class="drawer-grip"></span><span class="drawer-line"><span class="lead"><ha-icon icon="mdi:tune-variant"></ha-icon></span><span class="drawer-copy"><span class="eyebrow">RÉGLAGES</span><span class="drawer-sum">${this._esc(summary)}</span></span><ha-icon class="drawer-chevron" icon="mdi:chevron-up"></ha-icon></span></button>`;
     if (!open) return `<section class="drawer">${head}</section>`;
     const sections = defs.map(d => {
       const ok = d.vacuumFan ? !!this._state(d.entity) : this._usable(d.entity);
@@ -391,7 +392,7 @@ class AspirateurRobot extends HTMLElement {
     if (!this._mapWrap) {
       this._mapWrap = document.createElement('section');
       this._mapWrap.className = 'maintenance collapsible map-wrap';
-      this._mapWrap.innerHTML = `<button class="section-head section-toggle" data-action="toggle-section" data-section="map" aria-expanded="false"><div><div class="eyebrow">ZONES ET DÉPLACEMENTS</div><strong>Carte</strong></div><ha-icon class="lead" icon="mdi:map-outline"></ha-icon><ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon></button><div class="map-body"></div>`;
+      this._mapWrap.innerHTML = `<button class="section-head section-toggle" data-action="toggle-section" data-section="map" aria-expanded="false"><div><div class="eyebrow">ZONES ET DÉPLACEMENTS</div><strong>Carte</strong></div><span class="lead"><ha-icon icon="mdi:map-outline"></ha-icon></span><ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon></button><div class="map-body"></div>`;
       this._root.after(this._mapWrap);
     }
     const open = this._openSections().has('map');
@@ -464,12 +465,12 @@ class AspirateurRobot extends HTMLElement {
     try { localStorage.setItem('aspirateur-card-sections', JSON.stringify([...set])); } catch (e) { /* ignore */ }
     if (id === 'map') this._renderMap(); else this._render();
   }
-  _collapsible(id, eyebrow, title, icon, content, raw = false) {
+  _collapsible(id, eyebrow, title, icon, content, raw = false, note = '') {
     const open = this._openSections().has(id);
     const crit = (content.match(/class="maint-row [^"]*\bcrit\b/g) || []).length;
     const warn = (content.match(/class="maint-row [^"]*\bwarn\b/g) || []).length;
     const badge = crit ? `<span class="section-badge crit">${crit}</span>` : warn ? `<span class="section-badge warn">${warn}</span>` : '';
-    return `<section class="maintenance collapsible ${open ? 'open' : ''}"><button class="section-head section-toggle" data-action="toggle-section" data-section="${id}" aria-expanded="${open}"><div><div class="eyebrow">${eyebrow}</div><strong>${title}</strong></div>${badge}<ha-icon class="lead" icon="${icon}"></ha-icon><ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon></button>${open ? (raw ? content : `<div class="maint-list">${content}</div>`) : ''}</section>`;
+    return `<section class="maintenance collapsible ${open ? 'open' : ''}"><button class="section-head section-toggle" data-action="toggle-section" data-section="${id}" aria-expanded="${open}"><div><div class="eyebrow">${eyebrow}</div><strong>${title}</strong></div>${note ? `<span class="head-note">${note}</span>` : ''}${badge}<span class="lead"><ha-icon icon="${icon}"></ha-icon></span><ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon></button>${open ? (raw ? content : `<div class="maint-list">${content}</div>`) : ''}</section>`;
   }
   _scopeToggle() {
     const sw = this._config.customized;
@@ -653,11 +654,12 @@ class AspirateurRobot extends HTMLElement {
         : '<button class="rooms-toggle" data-action="rooms-all">Tout</button>';
       const chips = rooms.map(r => {
         const on = this._selectedRooms.has(r.id);
-        return `<button class="room-chip ${on ? 'selected' : ''}" data-action="room-toggle" data-room="${r.id}" aria-pressed="${on}"><ha-icon icon="${this._esc(r.icon || this._roomIcon(r.name))}"></ha-icon><span>${this._esc(r.name)}</span></button>`;
+        return `<button class="drawer-opt room-opt ${on ? 'selected' : ''}" data-action="room-toggle" data-room="${r.id}" aria-pressed="${on}"><span class="drawer-dot"><ha-icon icon="${this._esc(r.icon || this._roomIcon(r.name))}"></ha-icon></span><span class="drawer-label">${this._esc(r.name)}</span></button>`;
       }).join('');
-      body = `<div class="room-grid">${chips}</div>${count ? '<div class="rooms-note">Démarrer lancera uniquement les pièces sélectionnées.</div>' : ''}`;
+      body = `<div class="drawer-opts">${chips}</div>${count ? '<div class="rooms-note">Démarrer lancera uniquement les pièces sélectionnées.</div>' : ''}`;
     }
-    return `<section class="rooms"><div class="section-head"><div><div class="eyebrow">NETTOYAGE CIBLÉ</div><strong>Pièces</strong></div>${headAction}</div>${body}</section>`;
+    const note = count ? `<span class="head-note">${count} sélectionnée${count > 1 ? 's' : ''}</span>` : '';
+    return `<section class="rooms block"><div class="section-head"><span class="lead"><ha-icon icon="mdi:door-open"></ha-icon></span><div><div class="eyebrow">NETTOYAGE CIBLÉ</div><strong>Pièces</strong></div>${note}${headAction}</div>${body}</section>`;
   }
   _toggleRoom(id) {
     if (!Number.isFinite(id)) return;

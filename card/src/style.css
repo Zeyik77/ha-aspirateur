@@ -399,7 +399,6 @@ button { -webkit-tap-highlight-color: transparent; }
 .drawer-head { width: 100%; display: grid; gap: 6px; padding: 8px 14px 11px; border: 0; background: transparent; color: var(--primary-text-color); font: inherit; cursor: pointer; text-align: left; touch-action: pan-x; }
 .drawer-grip { justify-self: center; width: 34px; height: 4px; border-radius: 2px; background: var(--rr-divider); }
 .drawer-line { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.drawer-line ha-icon:first-child { --mdc-icon-size: 20px; color: var(--rr-blue); }
 .drawer-sum { flex: 1; min-width: 0; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .drawer-chevron { --mdc-icon-size: 22px; color: var(--rr-muted); transition: transform .2s; }
 .drawer.open .drawer-chevron { transform: rotate(180deg); }
@@ -425,3 +424,25 @@ button { -webkit-tap-highlight-color: transparent; }
 .map-pick ha-icon:first-child { --mdc-icon-size: 19px; color: var(--rr-blue); }
 .map-pick span { color: var(--rr-muted); font-weight: 700; }
 .map-pick strong { flex: 1; text-align: left; }
+
+/* ===== Gabarit de bloc homogène ===== */
+.collapsible, .rooms.block { border: 1px solid var(--rr-border); border-radius: 20px; background: var(--rr-surface); padding: 11px 14px; }
+.collapsible.open, .rooms.block { gap: 12px; }
+.section-head .lead, .section-toggle .lead { order: -1; flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--rr-blue-soft); color: var(--rr-blue); --mdc-icon-size: 18px; }
+.section-head > div, .section-toggle > div { min-width: 0; }
+.section-head .eyebrow, .drawer-copy .eyebrow { font-size: 9px; letter-spacing: .14em; }
+.head-note { margin-left: auto; color: var(--rr-muted); font-size: 11px; font-weight: 700; white-space: nowrap; }
+.section-toggle > div { flex: 1; }
+.section-head { gap: 11px; padding: 0; }
+.rooms .section-head > div { flex: 1; }
+.rooms .head-note { margin-left: 0; }
+.rooms-note { padding: 0 2px; }
+.map-body { border: 0; border-radius: 14px; margin-top: 2px; }
+.drawer { padding: 0; }
+.drawer-head { padding: 7px 14px 11px; }
+.drawer-line .lead { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--rr-blue-soft); color: var(--rr-blue); --mdc-icon-size: 18px; }
+.drawer-copy { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.drawer-copy .eyebrow { color: var(--rr-muted); font-weight: 800; }
+.drawer-sum { font-size: 13px; }
+.collapsible .maint-list, .collapsible .hist { border: 0; background: transparent; padding: 0; border-radius: 0; box-shadow: none; }
+.collapsible .maint-list { margin-top: 2px; }

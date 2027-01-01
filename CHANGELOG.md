@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Carte homogène : tous les blocs (Réglages, Pièces, Carte, Station, Entretien, Historique) partagent le même cadre, la même pastille ronde et le même en-tête, avec un résumé à droite (« 2 sélectionnées », « 8 passages », alertes).
+- Les pièces passent en ronds d'icônes, comme les réglages.
+- La bannière reste inchangée.
+
 ## 1.1.1
 
 - Tiroir : ordre Mode de nettoyage, Aspiration, Intensité d'eau, Parcours de lavage, Mode de vidage.
