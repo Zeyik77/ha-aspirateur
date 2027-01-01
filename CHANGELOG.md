@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+
+- Le mode de vidage (Roborock) et la fréquence de vidage (Xiaomi) passent des réglages à la section Station.
+
 ## 1.2.1
 
 - Carte un cran plus compacte : pastilles, ronds d'icônes, textes et espacements réduits d'environ 10 %.

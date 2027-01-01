@@ -316,9 +316,9 @@ class AspirateurRobot extends HTMLElement {
   // ----- Réglages en tiroir : une ligne résumé, qui s'ouvre sur des ronds d'icônes -----
   _drawerDefs() {
     const custom = Array.isArray(this._config.settings) && this._config.settings.length;
-    const defs = this._settingDefs().filter(d => d.key !== 'map');
+    const defs = this._settingDefs().filter(d => d.key !== 'map' && (custom || d.key !== 'dock'));
     if (custom) return defs;
-    const order = ['mode', 'fan', 'water', 'mop', 'dock'];
+    const order = ['mode', 'fan', 'water', 'mop'];
     return defs.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
   }
   // Sélecteur de carte, au-dessus du tiroir (boutons directs jusqu'à 3 cartes, sinon menu)
@@ -364,6 +364,14 @@ class AspirateurRobot extends HTMLElement {
   _optionText(def, option) {
     return def.key === 'mode' ? this._modeInfo(option).text : this._label(option);
   }
+  _optionSection(d) {
+    const ok = d.vacuumFan ? !!this._state(d.entity) : this._usable(d.entity);
+    const cur = this._defCurrent(d);
+    const opts = ok ? this._defOptions(d) : [];
+    const curText = ok ? (cur ? this._optionText(d, cur) : '—') : (this._perRoom() && ['mode', 'fan', 'water'].includes(d.key) ? 'Réglage par pièce' : 'Indisponible');
+    const buttons = opts.map((o, i) => `<button class="drawer-opt ${o === cur ? 'selected' : ''}" data-action="set-mode" data-entity="${this._esc(d.entity)}" data-value="${this._esc(o)}" aria-pressed="${o === cur}"><span class="drawer-dot"><ha-icon icon="${this._optionIcon(d, o, i, opts.length)}"></ha-icon></span><span class="drawer-label">${this._esc(this._optionText(d, o))}</span></button>`).join('');
+    return `<div class="drawer-sec"><div class="drawer-title">${d.title}<span>${this._esc(curText)}</span></div>${buttons ? `<div class="drawer-opts">${buttons}</div>` : ''}</div>`;
+  }
   _drawer() {
     const defs = this._drawerDefs();
     const open = this._openSections().has('drawer');
@@ -374,14 +382,7 @@ class AspirateurRobot extends HTMLElement {
     }).filter(Boolean).join(' · ') || 'Réglages';
     const head = `<button class="drawer-head" data-action="toggle-section" data-section="drawer" aria-expanded="${open}"><span class="drawer-grip"></span><span class="drawer-line"><span class="lead"><ha-icon icon="mdi:tune-variant"></ha-icon></span><span class="drawer-copy"><span class="eyebrow">RÉGLAGES</span><span class="drawer-sum">${this._esc(summary)}</span></span><ha-icon class="drawer-chevron" icon="mdi:chevron-up"></ha-icon></span></button>`;
     if (!open) return `<section class="drawer">${head}</section>`;
-    const sections = defs.map(d => {
-      const ok = d.vacuumFan ? !!this._state(d.entity) : this._usable(d.entity);
-      const cur = this._defCurrent(d);
-      const opts = ok ? this._defOptions(d) : [];
-      const curText = ok ? (cur ? this._optionText(d, cur) : '—') : (this._perRoom() && ['mode', 'fan', 'water'].includes(d.key) ? 'Réglage par pièce' : 'Indisponible');
-      const buttons = opts.map((o, i) => `<button class="drawer-opt ${o === cur ? 'selected' : ''}" data-action="set-mode" data-entity="${this._esc(d.entity)}" data-value="${this._esc(o)}" aria-pressed="${o === cur}"><span class="drawer-dot"><ha-icon icon="${this._optionIcon(d, o, i, opts.length)}"></ha-icon></span><span class="drawer-label">${this._esc(this._optionText(d, o))}</span></button>`).join('');
-      return `<div class="drawer-sec"><div class="drawer-title">${d.title}<span>${this._esc(curText)}</span></div>${buttons ? `<div class="drawer-opts">${buttons}</div>` : ''}</div>`;
-    }).join('');
+    const sections = defs.map(d => this._optionSection(d)).join('');
     return `<section class="drawer open">${head}<div class="drawer-body">${sections}</div></section>`;
   }
 
@@ -863,8 +864,12 @@ class AspirateurRobot extends HTMLElement {
     }
     if (this._state(c.autoEmptyStatus)) rows.push(this._statusRow({ icon: 'mdi:delete-empty-outline', title: 'Vidage automatique', text: this._label(this._value(c.autoEmptyStatus, '—')) }));
     if (this._state(c.selfWashStatus)) rows.push(this._statusRow({ icon: 'mdi:washing-machine', title: 'Lavage de la serpillière', text: this._label(this._value(c.selfWashStatus, '—')) }));
-    if (!rows.length) return '';
-    return this._collapsible('station', 'STATION D’ACCUEIL', 'Station', 'mdi:home-import-outline', rows.join(''));
+    const custom = Array.isArray(c.settings) && c.settings.length;
+    const dock = custom ? null : this._settingDefs().find(d => d.key === 'dock');
+    const dockOk = dock && this._usable(dock.entity) && this._selectOptions(dock.entity).length > 1;
+    if (!rows.length && !dockOk) return '';
+    const dockBlock = dockOk ? `<div class="station-setting">${this._optionSection(dock)}</div>` : '';
+    return this._collapsible('station', 'STATION D’ACCUEIL', 'Station', 'mdi:home-import-outline', dockBlock + rows.join(''));
   }
   _setting(key, icon, title, value, disabled = false, hint = '') {
     return `<button class="setting ${disabled ? 'is-off' : ''}" data-action="open-${key}" ${disabled ? 'disabled' : ''} ${hint ? `title="${this._esc(hint)}"` : ''}><span class="setting-icon"><ha-icon icon="${icon}"></ha-icon></span><span class="setting-copy"><span class="setting-title">${title}</span><strong>${this._esc(value)}</strong></span><ha-icon class="chevron" icon="mdi:chevron-right"></ha-icon></button>`;
