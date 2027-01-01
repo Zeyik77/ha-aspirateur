@@ -3,10 +3,13 @@
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
+from datetime import timedelta
+
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed, async_mock_service
 
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.util import dt as dt_util
 
 from custom_components.aspirateur.const import DOMAIN
 from custom_components.aspirateur.manager import format_duration
@@ -74,6 +77,11 @@ async def test_cleaning_history_and_notification(hass: HomeAssistant):
     await hass.async_block_till_done()
     hass.states.async_set(RDC, "returning")
     await hass.async_block_till_done()
+    hass.states.async_set(RDC, "docked")
+    await hass.async_block_till_done()
+    assert not notify  # délai de grâce : pas encore terminé
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=7))
+    await hass.async_block_till_done()
     attrs = hass.states.get("sensor.aspirateur_rez_de_chaussee").attributes
     assert attrs["total_count_7d"] == 1
     assert attrs["total_minutes_7d"] == 158
@@ -81,11 +89,31 @@ async def test_cleaning_history_and_notification(hass: HomeAssistant):
     assert notify and notify[-1].data["message"] == "2:38 · 42 m²"
 
 
+async def test_mop_wash_mid_run_is_not_the_end(hass: HomeAssistant):
+    _, notify, _ = await _setup(hass)
+    hass.states.async_set(ETAGE, "cleaning")
+    await hass.async_block_till_done()
+    hass.states.async_set(f"sensor.{X}_cleaning_time", "40")
+    hass.states.async_set(ETAGE, "returning")
+    await hass.async_block_till_done()
+    hass.states.async_set(ETAGE, "docked")  # lavage des serpillères
+    await hass.async_block_till_done()
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=3))
+    await hass.async_block_till_done()
+    hass.states.async_set(ETAGE, "cleaning")  # il repart
+    await hass.async_block_till_done()
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=10))
+    await hass.async_block_till_done()
+    assert not [n for n in notify if "terminé" in n.data["title"]]
+
+
 async def test_short_run_ignored(hass: HomeAssistant):
     _, notify, _ = await _setup(hass)
     hass.states.async_set(RDC, "cleaning")
     await hass.async_block_till_done()
     hass.states.async_set(RDC, "docked")
+    await hass.async_block_till_done()
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=7))
     await hass.async_block_till_done()
     assert hass.states.get("sensor.aspirateur_rez_de_chaussee").attributes["total_count_7d"] == 0
     assert not notify

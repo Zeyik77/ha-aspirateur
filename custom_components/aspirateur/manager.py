@@ -10,7 +10,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Event, HomeAssistant, State, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.dispatcher import async_dispatcher_send
-from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
+from homeassistant.helpers.event import async_call_later, async_track_state_change_event, async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
@@ -20,6 +20,9 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+# Délai avant de considérer un nettoyage terminé une fois le robot revenu à la station
+FINISH_GRACE_SECONDS = 360
 _UNAVAILABLE = ("unknown", "unavailable", None)
 
 
@@ -70,6 +73,7 @@ class Robot:
         self.last_clean: str | None = saved.get("last_clean")
         self.replaced: dict[str, str] = dict(saved.get("replaced", {}))
         self.run: dict[str, Any] | None = None
+        self._finish_unsub: Any = None
         self.error_text: str = ""
         self.error_since: datetime | None = None
         self.error_reminded: datetime | None = None
@@ -189,16 +193,34 @@ class Robot:
             self.run["minutes"] = max(self.run["minutes"], minutes)
 
     def _on_vacuum(self, old: State | None, new: State) -> None:
-        was = old.state if old else None
+        if new.state in CLEANING_STATES or new.state == "paused":
+            # le robot repart (ex. après le lavage des serpillères) : on annule la fin
+            self._cancel_finish()
         if new.state in CLEANING_STATES and self.run is None:
             self.run = {"start": dt_util.now().isoformat(), "area": 0.0, "minutes": 0.0}
             self._track_run()
         elif self.run is not None and new.state in CLEANING_STATES:
             self._track_run()
-        elif self.run is not None and new.state in ("returning", "docked", "idle"):
+        elif self.run is not None and new.state in ("docked", "idle"):
+            # Retour à la station : pas forcément la fin (lavage des serpillères en cours
+            # de nettoyage). On attend un délai de grâce avant de conclure.
+            if self._finish_unsub is None:
+                self._finish_unsub = async_call_later(self.hass, FINISH_GRACE_SECONDS, self._finish_after_grace)
+
+    def _cancel_finish(self) -> None:
+        if self._finish_unsub is not None:
+            self._finish_unsub()
+            self._finish_unsub = None
+
+    @callback
+    def _finish_after_grace(self, _now: datetime) -> None:
+        self._finish_unsub = None
+        state = self.hass.states.get(self.vacuum)
+        if self.run is not None and state is not None and state.state in ("docked", "idle", "unavailable", "unknown"):
             self._finish_run()
 
     def _finish_run(self) -> None:
+        self._cancel_finish()
         run, self.run = self.run, None
         if run is None:
             return
@@ -444,6 +466,8 @@ class Manager:
 
     @callback
     def async_stop(self) -> None:
+        for robot in self.robots.values():
+            robot._cancel_finish()
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()
