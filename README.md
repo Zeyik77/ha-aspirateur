@@ -92,3 +92,8 @@ pip install -r requirements_test.txt
 python -m pytest
 python card/build.py   # reconstruit la carte à partir de card/src
 ```
+
+
+## Réglages
+
+Par défaut les réglages sont dans un tiroir (ligne résumé, ronds d'icônes). Pour revenir aux anciennes tuiles, ajoute `settingsStyle: tiles` dans la configuration d'un robot.

@@ -1,4 +1,4 @@
-/* Aspirateurs 1.0.4 : carte generee par card/build.py, ne pas modifier a la main */
+/* Aspirateurs 1.1.0 : carte generee par card/build.py, ne pas modifier a la main */
 const CARD_CSS = `:host {
   --rr-bg: var(--ha-card-background, var(--card-background-color, #202124));
   --rr-surface: color-mix(in srgb, var(--primary-text-color) 5%, var(--rr-bg));
@@ -394,6 +394,27 @@ button { -webkit-tap-highlight-color: transparent; }
 .tail:empty { display: none; }
 .map-body { border-radius: 18px; overflow: hidden; border: 1px solid var(--rr-border); }
 .map-body[hidden] { display: none; }
+
+/* ===== Tiroir de réglages ===== */
+.drawer { border: 1px solid var(--rr-border); border-radius: 20px; background: var(--rr-surface); overflow: hidden; }
+.drawer-head { width: 100%; display: grid; gap: 6px; padding: 8px 14px 11px; border: 0; background: transparent; color: var(--primary-text-color); font: inherit; cursor: pointer; text-align: left; touch-action: pan-x; }
+.drawer-grip { justify-self: center; width: 34px; height: 4px; border-radius: 2px; background: var(--rr-divider); }
+.drawer-line { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.drawer-line ha-icon:first-child { --mdc-icon-size: 20px; color: var(--rr-blue); }
+.drawer-sum { flex: 1; min-width: 0; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drawer-chevron { --mdc-icon-size: 22px; color: var(--rr-muted); transition: transform .2s; }
+.drawer.open .drawer-chevron { transform: rotate(180deg); }
+.drawer-body { display: grid; gap: 4px; padding: 2px 14px 14px; }
+.drawer-sec { display: grid; gap: 9px; padding: 11px 0 6px; border-top: 1px solid var(--rr-divider); }
+.drawer-title { display: flex; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 800; }
+.drawer-title span { color: var(--rr-muted); font-size: 12px; font-weight: 600; }
+.drawer-opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 4px; }
+.drawer-opt { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 0; border: 0; background: transparent; color: var(--rr-muted); font: inherit; cursor: pointer; }
+.drawer-dot { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: var(--rr-surface-2); transition: background .15s, color .15s; }
+.drawer-dot ha-icon { --mdc-icon-size: 22px; }
+.drawer-label { max-width: 100%; font-size: 10.5px; font-weight: 700; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.drawer-opt.selected { color: var(--rr-blue); }
+.drawer-opt.selected .drawer-dot { background: var(--rr-blue); color: #fff; box-shadow: 0 4px 14px #168bff44; }
 `;
 
 // Icônes des consommables : modifiables ici, à un seul endroit
@@ -502,6 +523,19 @@ class AspirateurRobot extends HTMLElement {
     this._tail = document.createElement('div');
     this._tail.className = 'rr-card tail';
     this.shadowRoot.append(this._tail);
+    this.shadowRoot.addEventListener('touchstart', e => {
+      const h = e.composedPath().find(el => el?.classList?.contains?.('drawer-head'));
+      this._dragY = h ? e.touches[0].clientY : null;
+    }, { passive: true });
+    this.shadowRoot.addEventListener('touchend', e => {
+      if (this._dragY == null) return;
+      const dy = e.changedTouches[0].clientY - this._dragY;
+      this._dragY = null;
+      if (Math.abs(dy) < 28) return;
+      const open = this._openSections().has('drawer');
+      this._swiped = Date.now();
+      if ((dy < 0) !== open) this._toggleSection('drawer');
+    }, { passive: true });
     this.shadowRoot.addEventListener('click', this._onClick);
     this.shadowRoot.addEventListener('change', this._onChange);
   }
@@ -683,6 +717,7 @@ class AspirateurRobot extends HTMLElement {
     return `<div class="mode-bar" style="--n:${opts.length}" role="group" aria-label="Mode de nettoyage">${buttons}</div>`;
   }
   _settingsBlock() {
+    if (this._config.settingsStyle !== 'tiles') return this._drawer();
     const defs = this._settingDefs();
     const custom = Array.isArray(this._config.settings) && this._config.settings.length;
     const tiles = defs.filter(d => !(d.key === 'map' && !custom && this._selectOptions(d.entity).length <= 1));
@@ -694,6 +729,62 @@ class AspirateurRobot extends HTMLElement {
       rest = tiles.filter(d => d !== mode);
     }
     return `${bar}<section class="settings">${rest.map(d => this._settingTile(d)).join('')}</section>`;
+  }
+
+  // ----- Réglages en tiroir : une ligne résumé, qui s'ouvre sur des ronds d'icônes -----
+  _drawerDefs() {
+    const custom = Array.isArray(this._config.settings) && this._config.settings.length;
+    return this._settingDefs().filter(d => !(d.key === 'map' && !custom && this._selectOptions(d.entity).length <= 1));
+  }
+  _defCurrent(def) {
+    if (def.vacuumFan) return this._attr(def.entity, 'fan_speed', '');
+    return this._value(def.entity, '');
+  }
+  _defOptions(def) {
+    if (def.vacuumFan) {
+      const list = this._config.profile === 'xiaomi' ? this._attr(def.entity, 'fan_speed_list', null) : null;
+      return Array.isArray(list) && list.length ? list : ['off', 'quiet', 'balanced', 'turbo', 'max', 'custom', 'max_plus'];
+    }
+    return this._selectOptions(def.entity);
+  }
+  _optionIcon(def, option, index, count) {
+    if (def.key === 'mode') return this._modeInfo(option).icon;
+    if (def.key === 'fan') {
+      const o = this._norm(option);
+      if (/off|arret/.test(o)) return 'mdi:fan-off';
+      if (/quiet|silenc/.test(o)) return 'mdi:weather-night';
+      if (/balanced|standard|equil/.test(o)) return 'mdi:fan-speed-1';
+      if (/turbo|fort|strong/.test(o)) return 'mdi:fan-speed-2';
+      if (/max/.test(o)) return 'mdi:fan-speed-3';
+      return 'mdi:fan';
+    }
+    if (def.key === 'water') return ['mdi:water-outline', 'mdi:water', 'mdi:water-plus', 'mdi:water-plus-outline', 'mdi:waves'][Math.min(index, 4)];
+    if (def.key === 'mop') return index === 0 ? 'mdi:waves' : 'mdi:waves-arrow-right';
+    if (def.key === 'dock') return ['mdi:delete-empty-outline', 'mdi:delete-restore', 'mdi:delete-sweep-outline'][Math.min(index, 2)];
+    return def.icon;
+  }
+  _optionText(def, option) {
+    return def.key === 'mode' ? this._modeInfo(option).text : this._label(option);
+  }
+  _drawer() {
+    const defs = this._drawerDefs();
+    const open = this._openSections().has('drawer');
+    const summary = defs.filter(d => ['mode', 'fan', 'water'].includes(d.key) || (Array.isArray(this._config.settings) && this._config.settings.length && d.key !== 'map')).map(d => {
+      const cur = this._defCurrent(d);
+      if (!this._usable(d.entity) && !d.vacuumFan) return null;
+      return cur ? this._optionText(d, cur) : null;
+    }).filter(Boolean).join(' · ') || 'Réglages';
+    const head = `<button class="drawer-head" data-action="toggle-section" data-section="drawer" aria-expanded="${open}"><span class="drawer-grip"></span><span class="drawer-line"><ha-icon icon="mdi:tune-variant"></ha-icon><span class="drawer-sum">${this._esc(summary)}</span><ha-icon class="drawer-chevron" icon="mdi:chevron-up"></ha-icon></span></button>`;
+    if (!open) return `<section class="drawer">${head}</section>`;
+    const sections = defs.map(d => {
+      const ok = d.vacuumFan ? !!this._state(d.entity) : this._usable(d.entity);
+      const cur = this._defCurrent(d);
+      const opts = ok ? this._defOptions(d) : [];
+      const curText = ok ? (cur ? this._optionText(d, cur) : '—') : (this._perRoom() && ['mode', 'fan', 'water'].includes(d.key) ? 'Réglage par pièce' : 'Indisponible');
+      const buttons = opts.map((o, i) => `<button class="drawer-opt ${o === cur ? 'selected' : ''}" data-action="set-mode" data-entity="${this._esc(d.entity)}" data-value="${this._esc(o)}" aria-pressed="${o === cur}"><span class="drawer-dot"><ha-icon icon="${this._optionIcon(d, o, i, opts.length)}"></ha-icon></span><span class="drawer-label">${this._esc(this._optionText(d, o))}</span></button>`).join('');
+      return `<div class="drawer-sec"><div class="drawer-title">${d.title}<span>${this._esc(curText)}</span></div>${buttons ? `<div class="drawer-opts">${buttons}</div>` : ''}</div>`;
+    }).join('');
+    return `<section class="drawer open">${head}<div class="drawer-body">${sections}</div></section>`;
   }
 
   // ----- Cartographie : carte tierce (ex. xiaomi-vacuum-map-card) hébergée dans une section repliable -----
@@ -1185,6 +1276,7 @@ class AspirateurRobot extends HTMLElement {
     await this._hass.callService(domain, service, data);
   }
   async _handleClick(ev) {
+    if (this._swiped && Date.now() - this._swiped < 400) { this._swiped = 0; return; }
     const button = ev.composedPath().find(el => el?.dataset?.action);
     if (!button || button.disabled) return;
     const action = button.dataset.action;
@@ -1355,7 +1447,7 @@ class AspirateurRobot extends HTMLElement {
 
 if (!customElements.get('aspirateur-robot')) customElements.define('aspirateur-robot', AspirateurRobot);
 
-const CARD_VERSION = '1.0.4';
+const CARD_VERSION = '1.1.0';
 
 class AspirateurCard extends HTMLElement {
   constructor() {

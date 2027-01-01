@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- Réglages en tiroir, façon appli Xiaomi : une ligne résumé (« Les deux · Équilibré · Modéré ») que l'on touche ou tire vers le haut pour ouvrir des ronds d'icônes (mode, aspiration, eau…). Le tiroir reste ouvert ou fermé d'une visite à l'autre.
+- Option `settingsStyle: tiles` pour retrouver les anciennes tuiles.
+
 ## 1.0.4
 
 - Notification de stock plus courte : « Brosse principale (0) · Filtre (1) ».
