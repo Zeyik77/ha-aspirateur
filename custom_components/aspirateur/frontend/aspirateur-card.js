@@ -1,4 +1,4 @@
-/* Aspirateurs 1.1.0 : carte generee par card/build.py, ne pas modifier a la main */
+/* Aspirateurs 1.1.1 : carte generee par card/build.py, ne pas modifier a la main */
 const CARD_CSS = `:host {
   --rr-bg: var(--ha-card-background, var(--card-background-color, #202124));
   --rr-surface: color-mix(in srgb, var(--primary-text-color) 5%, var(--rr-bg));
@@ -415,6 +415,17 @@ button { -webkit-tap-highlight-color: transparent; }
 .drawer-label { max-width: 100%; font-size: 10.5px; font-weight: 700; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
 .drawer-opt.selected { color: var(--rr-blue); }
 .drawer-opt.selected .drawer-dot { background: var(--rr-blue); color: #fff; box-shadow: 0 4px 14px #168bff44; }
+
+/* ===== Sélecteur de carte ===== */
+.map-bar { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--rr-border); border-radius: 999px; background: var(--rr-surface); }
+.map-bar button { min-width: 0; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 4px 10px; border: 0; border-radius: 999px; background: transparent; color: var(--rr-muted); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; transition: background .15s, color .15s; }
+.map-bar button ha-icon { --mdc-icon-size: 18px; }
+.map-bar button span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-bar button.selected { background: var(--rr-blue); color: #fff; box-shadow: 0 4px 14px #168bff44; }
+.map-pick { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 6px 14px; border: 1px solid var(--rr-border); border-radius: 999px; background: var(--rr-surface); color: var(--primary-text-color); font: inherit; font-size: 12px; cursor: pointer; }
+.map-pick ha-icon:first-child { --mdc-icon-size: 19px; color: var(--rr-blue); }
+.map-pick span { color: var(--rr-muted); font-weight: 700; }
+.map-pick strong { flex: 1; text-align: left; }
 `;
 
 // Icônes des consommables : modifiables ici, à un seul endroit
@@ -717,7 +728,7 @@ class AspirateurRobot extends HTMLElement {
     return `<div class="mode-bar" style="--n:${opts.length}" role="group" aria-label="Mode de nettoyage">${buttons}</div>`;
   }
   _settingsBlock() {
-    if (this._config.settingsStyle !== 'tiles') return this._drawer();
+    if (this._config.settingsStyle !== 'tiles') return `${this._mapBar()}${this._drawer()}`;
     const defs = this._settingDefs();
     const custom = Array.isArray(this._config.settings) && this._config.settings.length;
     const tiles = defs.filter(d => !(d.key === 'map' && !custom && this._selectOptions(d.entity).length <= 1));
@@ -734,7 +745,23 @@ class AspirateurRobot extends HTMLElement {
   // ----- Réglages en tiroir : une ligne résumé, qui s'ouvre sur des ronds d'icônes -----
   _drawerDefs() {
     const custom = Array.isArray(this._config.settings) && this._config.settings.length;
-    return this._settingDefs().filter(d => !(d.key === 'map' && !custom && this._selectOptions(d.entity).length <= 1));
+    const defs = this._settingDefs().filter(d => d.key !== 'map');
+    if (custom) return defs;
+    const order = ['mode', 'fan', 'water', 'mop', 'dock'];
+    return defs.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
+  }
+  // Sélecteur de carte, au-dessus du tiroir (boutons directs jusqu'à 3 cartes, sinon menu)
+  _mapBar() {
+    const def = this._settingDefs().find(d => d.key === 'map');
+    if (!def || !this._usable(def.entity)) return '';
+    const opts = this._selectOptions(def.entity);
+    if (opts.length <= 1) return '';
+    const cur = this._value(def.entity, '');
+    if (opts.length <= 3) {
+      const buttons = opts.map(o => `<button class="${o === cur ? 'selected' : ''}" data-action="set-mode" data-entity="${this._esc(def.entity)}" data-value="${this._esc(o)}" aria-pressed="${o === cur}"><ha-icon icon="mdi:layers-outline"></ha-icon><span>${this._esc(o)}</span></button>`).join('');
+      return `<div class="map-bar" style="--n:${opts.length}" role="group" aria-label="Carte">${buttons}</div>`;
+    }
+    return `<button class="map-pick" data-action="open-map"><ha-icon icon="mdi:map-outline"></ha-icon><span>Carte</span><strong>${this._esc(cur)}</strong><ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon></button>`;
   }
   _defCurrent(def) {
     if (def.vacuumFan) return this._attr(def.entity, 'fan_speed', '');
@@ -1447,7 +1474,7 @@ class AspirateurRobot extends HTMLElement {
 
 if (!customElements.get('aspirateur-robot')) customElements.define('aspirateur-robot', AspirateurRobot);
 
-const CARD_VERSION = '1.1.0';
+const CARD_VERSION = '1.1.1';
 
 class AspirateurCard extends HTMLElement {
   constructor() {

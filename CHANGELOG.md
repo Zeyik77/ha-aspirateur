@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+
+- Tiroir : ordre Mode de nettoyage, Aspiration, Intensité d'eau, Parcours de lavage, Mode de vidage.
+- La carte sélectionnée sort du tiroir : un sélecteur dédié au-dessus (boutons directs jusqu'à 3 cartes), masqué s'il n'y a qu'une carte.
+
 ## 1.1.0
 
 - Réglages en tiroir, façon appli Xiaomi : une ligne résumé (« Les deux · Équilibré · Modéré ») que l'on touche ou tire vers le haut pour ouvrir des ronds d'icônes (mode, aspiration, eau…). Le tiroir reste ouvert ou fermé d'une visite à l'autre.

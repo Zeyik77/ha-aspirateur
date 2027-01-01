@@ -298,7 +298,7 @@ class AspirateurRobot extends HTMLElement {
     return `<div class="mode-bar" style="--n:${opts.length}" role="group" aria-label="Mode de nettoyage">${buttons}</div>`;
   }
   _settingsBlock() {
-    if (this._config.settingsStyle !== 'tiles') return this._drawer();
+    if (this._config.settingsStyle !== 'tiles') return `${this._mapBar()}${this._drawer()}`;
     const defs = this._settingDefs();
     const custom = Array.isArray(this._config.settings) && this._config.settings.length;
     const tiles = defs.filter(d => !(d.key === 'map' && !custom && this._selectOptions(d.entity).length <= 1));
@@ -315,7 +315,23 @@ class AspirateurRobot extends HTMLElement {
   // ----- Réglages en tiroir : une ligne résumé, qui s'ouvre sur des ronds d'icônes -----
   _drawerDefs() {
     const custom = Array.isArray(this._config.settings) && this._config.settings.length;
-    return this._settingDefs().filter(d => !(d.key === 'map' && !custom && this._selectOptions(d.entity).length <= 1));
+    const defs = this._settingDefs().filter(d => d.key !== 'map');
+    if (custom) return defs;
+    const order = ['mode', 'fan', 'water', 'mop', 'dock'];
+    return defs.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
+  }
+  // Sélecteur de carte, au-dessus du tiroir (boutons directs jusqu'à 3 cartes, sinon menu)
+  _mapBar() {
+    const def = this._settingDefs().find(d => d.key === 'map');
+    if (!def || !this._usable(def.entity)) return '';
+    const opts = this._selectOptions(def.entity);
+    if (opts.length <= 1) return '';
+    const cur = this._value(def.entity, '');
+    if (opts.length <= 3) {
+      const buttons = opts.map(o => `<button class="${o === cur ? 'selected' : ''}" data-action="set-mode" data-entity="${this._esc(def.entity)}" data-value="${this._esc(o)}" aria-pressed="${o === cur}"><ha-icon icon="mdi:layers-outline"></ha-icon><span>${this._esc(o)}</span></button>`).join('');
+      return `<div class="map-bar" style="--n:${opts.length}" role="group" aria-label="Carte">${buttons}</div>`;
+    }
+    return `<button class="map-pick" data-action="open-map"><ha-icon icon="mdi:map-outline"></ha-icon><span>Carte</span><strong>${this._esc(cur)}</strong><ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon></button>`;
   }
   _defCurrent(def) {
     if (def.vacuumFan) return this._attr(def.entity, 'fan_speed', '');
