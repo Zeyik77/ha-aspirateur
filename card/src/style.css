@@ -389,5 +389,7 @@ button { -webkit-tap-highlight-color: transparent; }
 
 /* Carte tierce */
 .map-wrap { margin-top: 14px; }
+.tail { margin-top: 14px; }
+.tail:empty { display: none; }
 .map-body { border-radius: 18px; overflow: hidden; border: 1px solid var(--rr-border); }
 .map-body[hidden] { display: none; }

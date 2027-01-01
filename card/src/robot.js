@@ -100,6 +100,10 @@ class AspirateurRobot extends HTMLElement {
     this._root = document.createElement('div');
     this._root.className = 'rr-card';
     this.shadowRoot.append(this._root);
+    // Bas de carte (station, entretien, historique) : rendu après la section Carte
+    this._tail = document.createElement('div');
+    this._tail.className = 'rr-card tail';
+    this.shadowRoot.append(this._tail);
     this.shadowRoot.addEventListener('click', this._onClick);
     this.shadowRoot.addEventListener('change', this._onChange);
   }
@@ -174,6 +178,7 @@ class AspirateurRobot extends HTMLElement {
     const vacuum = this._state(this._config.vacuum);
     if (!vacuum) {
       this._root.innerHTML = `<div class="error">Entité introuvable\u00a0: ${this._esc(this._config.vacuum)}</div>`;
+      this._tail.innerHTML = '';
       return;
     }
     const currentMap = this._value(this._config.map, '');
@@ -191,10 +196,11 @@ class AspirateurRobot extends HTMLElement {
       ${this._scopeToggle()}
       ${this._settingsBlock()}
       ${this._roomsSection()}
-      ${this._roomSettingsSection()}
-      ${this._historySection()}
+      ${this._roomSettingsSection()}`;
+    this._tail.innerHTML = `
       ${this._stationSection()}
-      ${this._collapsible('maintenance', 'SUIVI DU ROBOT', 'Entretien', 'mdi:tools', this._maintenanceRows())}`;
+      ${this._collapsible('maintenance', 'SUIVI DU ROBOT', 'Entretien', 'mdi:tools', this._maintenanceRows())}
+      ${this._historySection()}`;
   }
 
   // ----- Bandeau : état, pièce, durée, surface, batterie -----
@@ -300,7 +306,7 @@ class AspirateurRobot extends HTMLElement {
       this._mapWrap = document.createElement('section');
       this._mapWrap.className = 'maintenance collapsible map-wrap';
       this._mapWrap.innerHTML = `<button class="section-head section-toggle" data-action="toggle-section" data-section="map" aria-expanded="false"><div><div class="eyebrow">ZONES ET DÉPLACEMENTS</div><strong>Carte</strong></div><ha-icon class="lead" icon="mdi:map-outline"></ha-icon><ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon></button><div class="map-body"></div>`;
-      this.shadowRoot.append(this._mapWrap);
+      this._root.after(this._mapWrap);
     }
     const open = this._openSections().has('map');
     this._mapWrap.classList.toggle('open', open);

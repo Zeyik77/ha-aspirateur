@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- Carte : la section Carte passe avant Station et Entretien, et l'Historique est désormais tout en bas.
+
 ## 1.0.2
 
 - Stock : une seule notification « À racheter » par robot, qui liste tous les consommables concernés (au lieu d'une notification par pièce).

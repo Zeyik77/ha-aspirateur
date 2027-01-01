@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 DOMAIN = "aspirateur"
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 PLATFORMS = ["sensor"]
 
 CARD_URL = "/aspirateur/aspirateur-card.js"
