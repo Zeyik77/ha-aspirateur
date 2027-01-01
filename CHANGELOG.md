@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4
+
+- Notification de stock plus courte : « Brosse principale (0) · Filtre (1) ».
+- Fin de nettoyage détectée plus sûrement (quel que soit l'état intermédiaire du robot, durée mesurée par l'horloge si le capteur est absent).
+- Un remplacement n'est détecté que si l'usure remonte à 90 % ou plus (évite les faux remplacements).
+
 ## 1.0.3
 
 - Carte : la section Carte passe avant Station et Entretien, et l'Historique est désormais tout en bas.

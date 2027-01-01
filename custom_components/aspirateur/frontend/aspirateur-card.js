@@ -1,4 +1,4 @@
-/* Aspirateurs 1.0.3 : carte generee par card/build.py, ne pas modifier a la main */
+/* Aspirateurs 1.0.4 : carte generee par card/build.py, ne pas modifier a la main */
 const CARD_CSS = `:host {
   --rr-bg: var(--ha-card-background, var(--card-background-color, #202124));
   --rr-surface: color-mix(in srgb, var(--primary-text-color) 5%, var(--rr-bg));
@@ -1355,7 +1355,7 @@ class AspirateurRobot extends HTMLElement {
 
 if (!customElements.get('aspirateur-robot')) customElements.define('aspirateur-robot', AspirateurRobot);
 
-const CARD_VERSION = '1.0.3';
+const CARD_VERSION = '1.0.4';
 
 class AspirateurCard extends HTMLElement {
   constructor() {

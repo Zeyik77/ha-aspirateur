@@ -195,7 +195,7 @@ class Robot:
             self._track_run()
         elif self.run is not None and new.state in CLEANING_STATES:
             self._track_run()
-        elif self.run is not None and new.state in ("returning", "docked", "idle") and was in (*CLEANING_STATES, "paused"):
+        elif self.run is not None and new.state in ("returning", "docked", "idle"):
             self._finish_run()
 
     def _finish_run(self) -> None:
@@ -205,10 +205,13 @@ class Robot:
         start = dt_util.parse_datetime(run["start"]) or dt_util.now()
         area = max(run["area"], self.area() or 0)
         minutes = max(run["minutes"], self.minutes() or 0)
-        if minutes <= 0:
-            minutes = (dt_util.now() - start).total_seconds() / 60
+        elapsed = (dt_util.now() - start).total_seconds() / 60
+        if minutes <= 0 or minutes < elapsed / 4:
+            # capteur de durée absent ou incohérent : on se fie à l'horloge
+            minutes = elapsed
         settings = self.manager.settings
         if minutes < max(1, settings["min_minutes"]):
+            _LOGGER.debug("%s : nettoyage de %.1f min ignoré (minimum %s)", self.name, minutes, settings["min_minutes"])
             return
         day = dt_util.as_local(start).date().isoformat()
         entry = self.history.setdefault(day, {"area": 0.0, "minutes": 0.0, "count": 0})
@@ -264,7 +267,7 @@ class Robot:
         last = self.wear_last.get(item)
         self.wear_last[item] = pct
         # Remontée brutale : consommable remplacé (bouton du robot ou application)
-        if last is not None and pct - last >= 30:
+        if last is not None and pct - last >= 30 and pct >= 90:
             level = self.wear_level.pop(item, None)
             ignore = self._ignore_jump.pop(item, None)
             if item in STOCK_ITEMS and not (ignore and dt_util.now() - ignore < timedelta(minutes=2)):
@@ -313,15 +316,9 @@ class Robot:
         if notify and settings["stock"] and self.stocks.get(item, 0) <= settings["stock_min"]:
             # Une seule notification par robot (même tag) qui liste tout ce qui manque.
             low = [i for i in STOCK_ITEMS if self.stocks.get(i, 0) <= settings["stock_min"]]
-            empty = [ITEM_NAMES[i] for i in low if not self.stocks[i]]
-            few = [f"{ITEM_NAMES[i]} ({self.stocks[i]})" for i in low if self.stocks[i]]
-            parts = []
-            if empty:
-                parts.append("Plus aucun : " + ", ".join(n.lower() for n in empty))
-            if few:
-                parts.append("Presque épuisé : " + ", ".join(n.lower() for n in few))
+            text = " · ".join(f"{ITEM_NAMES[i]} ({self.stocks[i]})" for i in low)
             self.hass.async_create_task(self.manager.async_notify(
-                f"{self.name} · à racheter", " · ".join(parts), tag=f"{self.key}_stock"))
+                f"{self.name} · à racheter", text, tag=f"{self.key}_stock"))
 
     def adjust(self, item: str, delta: int | None = None, value: int | None = None) -> None:
         if item not in self.stocks:
