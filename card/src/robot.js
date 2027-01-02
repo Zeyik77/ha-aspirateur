@@ -453,17 +453,31 @@ class AspirateurRobot extends HTMLElement {
     const tiles = this._roomSettingDefs().map(d => this._settingTile({ key: `room-${d.key}`, icon: d.icon, title: d.title, entity: this._roomEntity(room.id, d.key) })).join('');
     return `<section class="room-settings"><div class="section-head"><div><div class="eyebrow">RÉGLAGE PAR PIÈCE</div><strong>${this._esc(room.name)}</strong></div><ha-icon icon="mdi:tune-variant"></ha-icon></div><div class="room-tabs">${tabs}</div><div class="settings">${tiles}</div></section>`;
   }
+  _collapseAll() {
+    if (!this._sections?.size) return;
+    this._sections.clear();
+    this._render();
+    this._renderMap();
+  }
+  connectedCallback() {
+    this._onVisible = () => { if (document.visibilityState === 'visible') this._collapseAll(); };
+    document.addEventListener('visibilitychange', this._onVisible);
+    this._collapseAll();
+  }
+  disconnectedCallback() {
+    document.removeEventListener('visibilitychange', this._onVisible);
+  }
   _openSections() {
     if (!this._sections) {
+      // Volontairement non persistant : tout est replié à chaque ouverture de la page.
       this._sections = new Set();
-      try { JSON.parse(localStorage.getItem('aspirateur-card-sections') || '[]').forEach(k => this._sections.add(k)); } catch (e) { /* ignore */ }
+      try { localStorage.removeItem('aspirateur-card-sections'); } catch (e) { /* ignore */ }
     }
     return this._sections;
   }
   _toggleSection(id) {
     const set = this._openSections();
     if (set.has(id)) set.delete(id); else set.add(id);
-    try { localStorage.setItem('aspirateur-card-sections', JSON.stringify([...set])); } catch (e) { /* ignore */ }
     if (id === 'map') this._renderMap(); else this._render();
   }
   _collapsible(id, eyebrow, title, icon, content, raw = false, note = '') {

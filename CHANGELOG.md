@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.4
+
+- Les sections (Réglages, Carte, Station, Entretien, Historique) ne gardent plus leur état ouvert : tout est replié à chaque ouverture de la page ou retour sur l'application.
+
 ## 1.2.3
 
 - Le nettoyage n'est plus déclaré terminé dès que le robot retourne à la station : un délai de 6 minutes est laissé, pour ne pas envoyer de faux « nettoyage terminé » pendant le lavage des serpillères. S'il repart, le nettoyage continue (même passage dans l'historique).
